@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commandes Cuisine</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #e63946;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+    }
+    th {
+      background: #e63946;
+      color: white;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+    tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+    tr:hover {
+      background: #ffe5e5;
+    }
+    .new {
+      background: #ffebcc !important;
+      animation: highlight 2s ease;
+    }
+    @keyframes highlight {
+      from { background: #ffcc80; }
+      to { background: #ffebcc; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📦 Nouvelles Commandes - Cuisine</h1>
+
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Table</th>
+        <th>Commande</th>
+        <th>Heure</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Les commandes apparaîtront ici -->
+    </tbody>
+  </table>
+
+  <audio id="notifSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+  <script>
+    const tableBody = document.querySelector("#ordersTable tbody");
+    const notifSound = document.getElementById("notifSound");
+
+    // Stocker les commandes déjà reçues pour ne pas les répéter
+    let knownOrders = new Set();
+
+    async function fetchOrders() {
+      try {
+        // Remplace par ton webhook / API Make
+        const response = await fetch("https://api.npoint.io/46e1d06e4c1c4f42a2b4");
+        const orders = await response.json();
+
+        orders.forEach(order => {
+          // On crée un ID unique (par ex. client+commande+table)
+          const id = `${order.client}-${order.table}-${order.commande}`;
+
+          if (!knownOrders.has(id)) {
+            knownOrders.add(id);
+
+            const row = document.createElement("tr");
+            row.classList.add("new");
+            row.innerHTML = `
+              <td>${order.client}</td>
+              <td>${order.table}</td>
+              <td>${order.commande}</td>
+              <td>${new Date().toLocaleTimeString()}</td>
+            `;
+            tableBody.prepend(row);
+
+            // Jouer le son uniquement pour la nouvelle commande
+            notifSound.play();
+          }
+        });
+      } catch (error) {
+        console.error("Erreur:", error);
+      }
+    }
+
+    // Rafraîchir toutes les 10s
+    setInterval(fetchOrders, 10000);
+    fetchOrders();
+  </script>
+
+</body>
+</html>
